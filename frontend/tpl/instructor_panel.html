@@ -1,0 +1,54 @@
+<section class="instructor-panel">
+    <div class="container">
+
+        <div class="instructor-header" id="instructor-header">
+        </div>
+
+        <div class="summary-cards">
+            <div class="card">
+                <h4>Total Hours</h4>
+                <p id="total-hours">0</p>
+            </div>
+            <div class="card">
+                <h4>Upcoming Bookings</h4>
+                <p id="upcoming-bookings-count">0</p>
+            </div>
+        </div>
+
+        <h3>Upcoming Bookings</h3>
+        <table class="table table-striped booking-table" id="instructor-bookings-table">
+            <thead>
+                <tr>
+                    <th>Client</th>
+                    <th>Date</th>
+                    <th>Time</th>
+                    <th>Type</th>
+                    <th>Duration</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+
+        <div class="availability-calendar">
+            <h3>Set Your Availability</h3>
+            <div class="week-days">
+                <button type="button" class="day-toggle" data-day="monday">Monday</button>
+                <button type="button" class="day-toggle" data-day="tuesday">Tuesday</button>
+                <button type="button" class="day-toggle" data-day="wednesday">Wednesday</button>
+                <button type="button" class="day-toggle" data-day="thursday">Thursday</button>
+                <button type="button" class="day-toggle" data-day="friday">Friday</button>
+                <button type="button" class="day-toggle" data-day="saturday">Saturday</button>
+                <button type="button" class="day-toggle" data-day="sunday">Sunday</button>
+            </div>
+            <button type="button" class="save-availability">Save Availability</button>
+        </div>
+    </div>
+</section>
+
+<script>
+    InstructorPanelService.loadHeader();
+    InstructorPanelService.loadBookings();
+    InstructorPanelService.initAvailability();
+</script>

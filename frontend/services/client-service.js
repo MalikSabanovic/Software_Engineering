@@ -30,7 +30,31 @@ const ClientLoader = {
     });
   },
 
-
+  loadReviews: function () {
+    RestClient.get("reviews", function (reviews) {
+      let html = "";
+      reviews.forEach((review, index) => {
+        const delay = 100 * (index + 1);
+        html += `
+          <div class="col-lg-6" data-aos="fade-up" data-aos-delay="${delay}">
+            <div class="review-item">
+              <h3>${review.user_full_name || "Anonymous"}</h3>
+              <div class="stars">
+                ${'<i class="bi bi-star-fill"></i>'.repeat(review.grade || 0)}
+              </div>
+              <p>
+                <i class="bi bi-quote quote-icon-left"></i>
+                <span>${review.note}</span>
+                <i class="bi bi-quote quote-icon-right"></i>
+              </p>
+            </div>
+          </div>`;
+      });
+      $("#review-list").html(html);
+    }, function () {
+      $("#review-list").html("<p class='text-center'>Unable to load reviews.</p>");
+    });
+  },
 
   loadInstructors: function () {
     RestClient.get("users/instructor", function (instructors) {
@@ -66,6 +90,59 @@ const ClientLoader = {
     });
   },
 
+initReviewModal: function () {
+  const userId = localStorage.getItem("user_id");
+
+  // Hide the Add Review button by default
+  $(".add-review-container").hide();
+
+  // Check login
+  if (!userId) {
+    return;
+  }
+
+  // Check if user has bookings
+  RestClient.get(`users/${userId}/has-bookings`, function (response) {
+    if (response.has_booking) {
+      $(".add-review-container").show();
+    }
+  }, function (err) {
+    console.error("Failed to check user booking status:", err);
+  });
+
+  // Show modal on button click
+  $(".review-button").on("click", function (e) {
+    e.preventDefault();
+    $("#addReviewModal").modal("show");
+  });
+
+  // Submit review
+  $("#review-form").on("submit", function (e) {
+    e.preventDefault();
+
+    const formData = Object.fromEntries(new FormData(this).entries());
+
+    const payload = {
+      user_id: parseInt(userId),
+      grade: parseInt(formData.grade),
+      note: formData.note
+    };
+
+    // Include booking_id if valid
+    const parsedBookingId = parseInt(formData.booking_id);
+    if (!isNaN(parsedBookingId)) {
+      payload.booking_id = parsedBookingId;
+    }
+
+    RestClient.post("reviews", payload, function () {
+      toastr.success("Review submitted successfully!");
+      location.reload(); // ✅ Reload page after success
+    }, function (err) {
+      console.error("Review submission failed:", err);
+      toastr.error(err.responseJSON?.error || "Failed to submit review.");
+    });
+  });
+}
 
 
 };
