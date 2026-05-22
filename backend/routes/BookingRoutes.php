@@ -2,7 +2,96 @@
 require_once __DIR__ . '/../middleware/AuthMiddleware.php';
 require_once __DIR__ . '/../data/roles.php';
 
+/**
+ * @OA\Get(
+ *     path="/bookings/detailed",
+ *     tags={"Bookings"},
+ *     summary="Admin: Get detailed upcoming bookings for all instructors",
+ *     security={{"ApiKey": {}}},
+ *     @OA\Response(response=200, description="Detailed grouped bookings per instructor")
+ * )
+ */
+Flight::route('GET /bookings/detailed', function () {
+    Flight::auth_middleware()->authorizeRole(Roles::ADMIN);
+    Flight::json(Flight::bookingService()->getDetailedUpcomingInstructorBookings());
+});
 
+/**
+ * @OA\Get(
+ *     path="/bookings/ski-school",
+ *     tags={"Bookings"},
+ *     summary="Admin: Get weekly ski school availability",
+ *     security={{"ApiKey": {}}},
+ *     @OA\Response(response=200, description="Available spots for each ski school week")
+ * )
+ */
+Flight::route('GET /bookings/ski-school', function () {
+    Flight::auth_middleware()->authorizeRole(Roles::ADMIN);
+    Flight::json(Flight::bookingService()->getSkiSchoolAvailability());
+});
+
+/**
+ * @OA\Get(
+ *     path="/bookings/instructor/{id}/hours",
+ *     tags={"Bookings"},
+ *     summary="Instructor: Get total hours worked this month",
+ *     security={{"ApiKey": {}}},
+ *     @OA\Parameter(
+ *         name="id",
+ *         in="path",
+ *         required=true,
+ *         description="Instructor ID",
+ *         @OA\Schema(type="integer", example=7)
+ *     ),
+ *     @OA\Response(response=200, description="Total hours worked this month")
+ * )
+ */
+Flight::route('GET /bookings/instructor/@id/hours', function ($id) {
+    Flight::auth_middleware()->authorizeRole(Roles::INSTRUCTOR);
+    Flight::json(Flight::bookingService()->getTotalHoursThisMonth($id));
+});
+
+/**
+ * @OA\Get(
+ *     path="/bookings/instructor/{id}/count",
+ *     tags={"Bookings"},
+ *     summary="Instructor: Get count of upcoming bookings for this month",
+ *     security={{"ApiKey": {}}},
+ *     @OA\Parameter(
+ *         name="id",
+ *         in="path",
+ *         required=true,
+ *         description="Instructor ID",
+ *         @OA\Schema(type="integer", example=7)
+ *     ),
+ *     @OA\Response(response=200, description="Booking count for this month")
+ * )
+ */
+Flight::route('GET /bookings/instructor/@id/count', function ($id) {
+    Flight::auth_middleware()->authorizeRole(Roles::INSTRUCTOR);
+    Flight::json(Flight::bookingService()->getUpcomingBookingsCount($id));
+});
+
+/**
+ * @OA\Get(
+ *     path="/bookings/instructor/{id}/upcoming",
+ *     tags={"Bookings"},
+ *     summary="Instructor: Get upcoming bookings for this month",
+ *     security={{"ApiKey": {}}},
+ *     @OA\Parameter(
+ *         name="id",
+ *         in="path",
+ *         required=true,
+ *         description="Instructor ID",
+ *         @OA\Schema(type="integer", example=7)
+ *     ),
+ *     @OA\Response(response=200, description="List of upcoming bookings")
+ * )
+ */
+Flight::route('GET /bookings/instructor/@id/upcoming', function ($id) {
+    Flight::auth_middleware()->authorizeRole(Roles::INSTRUCTOR);
+    Flight::json(Flight::bookingService()->getDetailedUpcomingBookings($id));
+});
 
 /**
  * @OA\Post(
@@ -28,7 +117,7 @@ require_once __DIR__ . '/../data/roles.php';
  * )
  */
 Flight::route('POST /bookings', function () {
-    Flight::auth_middleware()->authorizeRole(Roles::USER);
+    Flight::auth_middleware()->authorizeRole(Roles::USER, Roles::INSTRUCTOR, Roles::ADMIN);
     $data = Flight::request()->data->getData();
     Flight::json(Flight::bookingService()->createBooking($data));
 });
@@ -50,7 +139,7 @@ Flight::route('POST /bookings', function () {
  * )
  */
 Flight::route('DELETE /bookings/@id', function ($id) {
-    Flight::auth_middleware()->authorizeRole([Roles::USER]);
+    Flight::auth_middleware()->authorizeRole([Roles::USER, Roles::ADMIN]);
     Flight::json(Flight::bookingService()->deleteBooking($id));
 });
 
@@ -78,7 +167,7 @@ Flight::route('DELETE /bookings/@id', function ($id) {
  * )
  */
 Flight::route('GET /instructors/@id/bookings', function ($id) {
-    Flight::auth_middleware()->authorizeRoles([Roles::USER]);
+    Flight::auth_middleware()->authorizeRoles([Roles::USER, Roles::ADMIN]);
 
     $date = Flight::request()->query['date'];
     if (!$date) {
@@ -171,7 +260,7 @@ Flight::route('POST /bookings/ski-school', function () {
  * )
  */
 Flight::route('GET /bookings/user/@id', function ($id) {
-    Flight::auth_middleware()->authorizeRoles([Roles::USER]);
+    Flight::auth_middleware()->authorizeRoles([Roles::USER, Roles::ADMIN]);
     try {
         $bookings = Flight::bookingService()->getBookingsByUserId($id);
         Flight::json($bookings);

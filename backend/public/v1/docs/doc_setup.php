@@ -12,7 +12,7 @@
 */
 /**
 * @OA\Server(
-*     url= "http://localhost/TinMarincic/Software_Engineering/backend",
+*     url= "http://localhost/TinMarincic/Software_Engineering_release_2/backend",
 *     description="API server"
 * )
 */

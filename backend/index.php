@@ -21,6 +21,9 @@ Flight::register('userService', 'UserService');
 require_once __DIR__ . '/services/BookingService.php';
 Flight::register('bookingService', 'BookingService');
 
+require_once __DIR__ . '/services/ReviewsService.php';
+Flight::register('reviewService', 'ReviewService');
+
 require_once __DIR__ . '/services/AvailabilityCalendarService.php';
 Flight::register('availabilityService', 'AvailabilityCalendarService');
 
@@ -39,7 +42,9 @@ Flight::route('/*', function () {
         ($url === '/auth/login') ||
         ($url === '/auth/register') ||
         ($url === '/test-connection') ||
-        ($url === '/api/services' && $method === 'GET') 
+        ($url === '/reviews' && $method === 'GET') || 
+        ($url === '/api/services' && $method === 'GET') ||
+        (strpos($url, '/users/instructor') === 0)
     ) {
         return true;
     }
@@ -58,6 +63,7 @@ Flight::route('/*', function () {
 require_once __DIR__ . '/routes/AuthRoutes.php';
 require_once __DIR__ . '/routes/UserRoutes.php';
 require_once __DIR__ . '/routes/BookingRoutes.php';
+require_once __DIR__ . '/routes/ReviewsRoutes.php';
 require_once __DIR__ . '/routes/AvailabilityCalendarRoutes.php';
 require_once __DIR__ . '/routes/ServicesRoutes.php';
 

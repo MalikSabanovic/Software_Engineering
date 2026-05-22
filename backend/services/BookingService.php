@@ -17,7 +17,15 @@ class BookingService extends BaseService {
         return $this->dao->getSkiSchoolAvailability();
     }
 
+    public function getTotalHoursThisMonth($instructorId) {
+        $this->validateNumeric($instructorId, "Instructor ID");
+        return $this->dao->getTotalHoursThisMonth($instructorId);
+    }
 
+    public function getUpcomingBookingsCount($instructorId) {
+        $this->validateNumeric($instructorId, "Instructor ID");
+        return $this->dao->getUpcomingBookingsCount($instructorId);
+    }
 
     public function getDetailedUpcomingBookings($instructorId) {
         $this->validateNumeric($instructorId, "Instructor ID");

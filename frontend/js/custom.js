@@ -7,12 +7,113 @@ $(document).ready(function() {
 
   app.route({ view: 'home', load: 'home.html' });
   app.route({ view: 'about', load: 'about.html' });
+  app.route({ view: 'team', load: 'team.html' });
+  app.route({ view: 'reviews', load: 'reviews.html' });
   app.route({ view: 'services', load: 'services.html' });
   app.route({ view: 'contact', load: 'contact.html' });
   app.route({ view: 'sign_in', load: 'sign_in.html' });
   app.route({ view: 'register', load: 'register.html' });
 
-  
+  app.route({
+  view: 'admin_panel',
+  load: 'admin_panel.html',
+  onReady: function () {
+    AdminPanelService.loadServices();
+    AdminPanelService.loadInstructors();
+    AdminPanelService.loadInstructorBookings();
+    AdminPanelService.loadSkiSchoolAvailability();
+
+    $("#edit-service-form").on("submit", function (e) {
+      e.preventDefault();
+
+      const id = $("#edit-service-id").val();
+      const data = {
+        name: $("#edit-service-name").val(),
+        description: $("#edit-service-description").val(),
+        price: parseFloat($("#edit-service-price").val())
+      };
+
+      RestClient.put(`api/services/${id}`, data, function () {
+        toastr.success("Service updated!");
+        const modal = bootstrap.Modal.getInstance(document.getElementById("editServiceModal"));
+        if (modal) modal.hide();
+        AdminPanelService.loadServices();
+      }, function (err) {
+        console.error("Update failed", err);
+        toastr.error("Failed to update service.");
+      });
+    });
+
+    $("#create-service-form").on("submit", function (e) {
+  e.preventDefault();
+
+  const data = {
+    name: $("#create-service-name").val(),
+    description: $("#create-service-description").val(),
+    price: parseFloat($("#create-service-price").val())
+  };
+
+  RestClient.post("api/services", data, function () {
+    toastr.success("Service created!");
+    const modal = bootstrap.Modal.getInstance(document.getElementById("createServiceModal"));
+    if (modal) modal.hide();
+    $("#create-service-form")[0].reset();
+    location.reload();
+
+  }, function (err) {
+    console.error("Create failed", err);
+    toastr.error("Failed to create service.");
+  });
+});
+
+$("#add-instructor-form").on("submit", function (e) {
+  e.preventDefault();
+
+  const data = {
+    name: $("#add-instructor-name").val(),
+    surname: $("#add-instructor-surname").val(),
+    licence: $("#add-instructor-licence").val(),
+    username: $("#add-instructor-username").val(),
+    password: $("#add-instructor-password").val(),
+    role: "instructor"
+  };
+
+  RestClient.post("instructors", data, function () {
+    toastr.success("Instructor added!");
+    const modal = bootstrap.Modal.getInstance(document.getElementById("addInstructorModal"));
+    if (modal) modal.hide();
+    $("#add-instructor-form")[0].reset();
+    AdminPanelService.loadInstructors();
+  }, function (err) {
+    toastr.error("Failed to add instructor.");
+    console.error("Add instructor error:", err);
+  });
+});
+
+
+$("#edit-instructor-form").on("submit", function (e) {
+  e.preventDefault();
+  const id = $("#edit-instructor-id").val();
+  const data = {
+    licence: $("#edit-instructor-licence").val()
+  };
+
+  RestClient.put(`instructors/${id}`, data, function () {
+    toastr.success("Instructor licence updated!");
+    bootstrap.Modal.getInstance(document.getElementById("editInstructorModal")).hide();
+    AdminPanelService.loadInstructors();
+  }, function (err) {
+    toastr.error("Failed to update instructor.");
+    console.error(err);
+  });
+});
+
+
+
+
+  }
+});
+
 
 
   app.route({
@@ -26,6 +127,15 @@ $(document).ready(function() {
     }
   });
 
+  app.route({
+    view: 'instructor_panel',
+    load: 'instructor_panel.html',
+    onReady: function () {
+      InstructorPanelService.loadHeader();
+      InstructorPanelService.loadBookings();
+      InstructorPanelService.initAvailability();
+    }
+  });
 
   app.route({
   view: 'register',
