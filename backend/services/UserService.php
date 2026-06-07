@@ -18,17 +18,48 @@ class UserService extends BaseService {
     }
 
     // Admin: Add new instructor
+// Admin: Add new instructor
     public function addInstructor($data) {
+
         $this->validateRole($data['role']);
-        return $this->dao->addInstructor(
+
+        if (
+            empty($data['name']) ||
+            empty($data['surname']) ||
+            empty($data['username']) ||
+            empty($data['password']) ||
+            empty($data['licence'])
+        ) {
+            throw new Exception("Missing required fields: name, surname, licence, email, or password.");
+        }
+
+        if ($this->dao->get_user_by_email($data['username'])) {
+            throw new Exception("Username/email is already in use.");
+        }
+
+        $hashedPassword = password_hash($data['password'], PASSWORD_DEFAULT);
+
+        // Insert instructor (email_verified MUST be 1)
+        $this->dao->addInstructor(
             $data['name'],
             $data['surname'],
             $data['licence'],
             $data['username'],
-            $data['password'],
-            $data['role']
+            $hashedPassword,
+            $data['role'],
+            true   // 👈 pass email_verified = 1
         );
+
+        // Fetch created user
+        $user = $this->dao->get_user_by_email($data['username']);
+        if (!$user || !isset($user['id'])) {
+            throw new Exception("Failed to fetch newly created instructor.");
+        }
+
+        return (int)$user['id'];
     }
+
+
 
     // Admin: Update instructor
     public function updateInstructor($id, $data) {
@@ -45,21 +76,17 @@ class UserService extends BaseService {
         return $this->dao->getAllInstructors();
     }
 
-    // Public: Register normal user
-    public function registerUser($data) {
-        $this->validateRole($data['role']);
-        return $this->dao->registerUser(
-            $data['name'],
-            $data['surname'],
-            $data['username'],
-            $data['password'],
-            $data['role']
-        );
-    }
 
     // Role-based screen rendering
     public function getUsersByRole($role) {
         $this->validateRole($role);
         return $this->dao->getUsersByRole($role);
     }
+
+    public function updateInstructorImage($id, $filenameOrUrl) {
+        return $this->dao->updateInstructorImage($id, $filenameOrUrl);
+    }
+
+
+
 }

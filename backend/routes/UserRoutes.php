@@ -1,7 +1,7 @@
 <?php
 require_once __DIR__ . '/../middleware/AuthMiddleware.php';
 require_once __DIR__ . '/../data/roles.php';
-
+use Aws\S3\S3Client;
 /**
  * @OA\Get(
  *     path="/users",
@@ -25,34 +25,6 @@ Flight::route('GET /users', function () {
     }
 });
 
-/**
- * @OA\Post(
- *     path="/users",
- *     tags={"Users"},
- *     summary="Register a new user",
- *     security={{"ApiKey": {}}},
- *     @OA\RequestBody(
- *         required=true,
- *         @OA\JsonContent(
- *             required={"name", "surname", "username", "password", "role"},
- *             @OA\Property(property="name", type="string", example="Ana"),
- *             @OA\Property(property="surname", type="string", example="Petrovic"),
- *             @OA\Property(property="username", type="string", example="ana123"),
- *             @OA\Property(property="password", type="string", example="pass123"),
- *             @OA\Property(property="role", type="string", example="user")
- *         )
- *     ),
- *     @OA\Response(response=200, description="User registered")
- * )
- */
-Flight::route('POST /users', function () {
-    try {
-        $data = Flight::request()->data->getData();
-        Flight::json(Flight::userService()->registerUser($data));
-    } catch (Exception $e) {
-        Flight::halt(400, $e->getMessage());
-    }
-});
 
 /**
  * @OA\Get(
@@ -81,18 +53,27 @@ Flight::route('GET /users/@role', function($role) {
  * @OA\Post(
  *     path="/instructors",
  *     tags={"Users"},
- *     summary="Add a new instructor (admin only)",
- *     security={{"ApiKey": {}}},
+ *     summary="Add a new instructor (admin only, with optional image upload)",
+ *     security={{"ApiKey": {}}}, 
  *     @OA\RequestBody(
  *         required=true,
- *         @OA\JsonContent(
- *             required={"name", "surname", "licence", "username", "password", "role"},
- *             @OA\Property(property="name", type="string", example="Malik"),
- *             @OA\Property(property="surname", type="string", example="Sabotic"),
- *             @OA\Property(property="licence", type="string", example="U1"),
- *             @OA\Property(property="username", type="string", example="malik"),
- *             @OA\Property(property="password", type="string", example="secure123"),
- *             @OA\Property(property="role", type="string", example="instructor")
+ *         description="Send as multipart/form-data",
+ *         @OA\MediaType(
+ *             mediaType="multipart/form-data",
+ *             @OA\Schema(
+ *                 required={"name", "surname", "licence", "username", "password"},
+ *                 @OA\Property(property="name", type="string", example="Malik"),
+ *                 @OA\Property(property="surname", type="string", example="Sabotić"),
+ *                 @OA\Property(property="licence", type="string", example="U1"),
+ *                 @OA\Property(property="username", type="string", example="malik@example.com"),
+ *                 @OA\Property(property="password", type="string", example="secure123"),
+ *                 @OA\Property(
+ *                     property="image",
+ *                     type="string",
+ *                     format="binary",
+ *                     description="Optional instructor profile image"
+ *                 )
+ *             )
  *         )
  *     ),
  *     @OA\Response(response=200, description="Instructor added")
@@ -100,13 +81,72 @@ Flight::route('GET /users/@role', function($role) {
  */
 Flight::route('POST /instructors', function () {
     Flight::auth_middleware()->authorizeRoles([Roles::ADMIN]);
+
     try {
-        $data = Flight::request()->data->getData();
-        Flight::json(Flight::userService()->addInstructor($data));
+        $name     = Flight::request()->data->name;
+        $surname  = Flight::request()->data->surname;
+        $licence  = Flight::request()->data->licence;
+        $username = Flight::request()->data->username;
+        $password = Flight::request()->data->password;
+
+        $id = Flight::userService()->addInstructor([
+            "name"     => $name,
+            "surname"  => $surname,
+            "licence"  => $licence,
+            "username" => $username,
+            "password" => $password,
+            "role"     => "instructor"
+        ]);
+
+        // ⬇ IMAGE HANDLING (safe)
+        if (!empty($_FILES['image']['name'])) {
+
+            // 1) Check PHP upload error
+            if ($_FILES['image']['error'] !== UPLOAD_ERR_OK) {
+                Flight::halt(400, 'Image upload failed (PHP error code: ' . $_FILES['image']['error'] . ').');
+            }
+
+            $tmpPath = $_FILES['image']['tmp_name'];
+            if (!$tmpPath || !is_uploaded_file($tmpPath)) {
+                Flight::halt(400, 'No valid uploaded file received.');
+            }
+
+            // 2) Create S3 client (like before)
+            $s3 = new S3Client([
+                'version' => 'latest',
+                'region'  => getenv('SPACES_REGION'),
+                'endpoint' => getenv('SPACES_ENDPOINT'),
+                'credentials' => [
+                    'key'    => getenv('SPACES_KEY'),
+                    'secret' => getenv('SPACES_SECRET'),
+                ],
+                'use_path_style_endpoint' => true
+            ]);
+
+            // 3) Generate filename and upload
+            $ext      = pathinfo($_FILES['image']['name'], PATHINFO_EXTENSION) ?: 'jpg';
+            $filename = "instructors/instructor_{$id}_" . time() . "." . $ext;
+
+            $s3->putObject([
+                'Bucket'      => getenv('SPACES_BUCKET'),
+                'Key'         => $filename,
+                'Body'        => fopen($tmpPath, 'rb'),
+                'ACL'         => 'public-read',
+                'ContentType' => $_FILES['image']['type']
+            ]);
+
+            $publicUrl = getenv('SPACES_BASE_URL') . "/" . $filename;
+            Flight::userService()->updateInstructorImage($id, $publicUrl);
+        }
+
+        Flight::json(["success" => true, "id" => $id]);
+
     } catch (Exception $e) {
-        Flight::halt(400, $e->getMessage());
+        Flight::halt(500, $e->getMessage());
     }
 });
+
+
 
 /**
  * @OA\Put(
