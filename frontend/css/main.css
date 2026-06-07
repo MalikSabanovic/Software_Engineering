@@ -784,12 +784,13 @@ section,
 /*--------------------------------------------------------------
 # Home Section
 --------------------------------------------------------------*/
-#home{
+#home {
   padding-bottom: 30px;
 }
+
 .hero {
   padding: 0;
-  position: relative; 
+  position: relative;
 }
 
 .hero .carousel {
@@ -817,14 +818,14 @@ section,
 }
 
 .hero .carousel-item {
-  position: relative; 
+  position: relative;
   width: 100%;
-  height: 100vh; 
+  height: 100vh;
 }
 
 .hero .carousel-item:before {
   content: "";
-  background: rgba(0, 0, 0, 0.3); 
+  background: rgba(0, 0, 0, 0.3);
   position: absolute;
   inset: 0;
   z-index: 2;
@@ -845,6 +846,17 @@ section,
   padding: 10px;
   margin: 0;
   z-index: 3;
+}
+
+.hero h2 {
+  font-size: 40px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  line-height: 1.2;
+  word-break: break-word;
+  white-space: normal;
+  overflow-wrap: break-word;
 }
 
 .hero .btn-get-started {
@@ -884,7 +896,6 @@ section,
   line-height: 1;
 }
 
-
 .hero .carousel-indicators {
   list-style: none;
   position: absolute;
@@ -893,7 +904,7 @@ section,
   transform: translateX(-50%);
   z-index: 4;
   display: flex;
-  gap: 8px; 
+  gap: 8px;
   margin: 0;
   padding: 0;
 }
@@ -901,12 +912,12 @@ section,
 .hero .carousel-indicators li {
   display: inline-block;
   width: 60px;
-  height: 1px; 
+  height: 1px;
   background: #c61818;
   cursor: pointer;
   text-indent: -9999px;
-  transform: scaleY(0.5); 
-  transform-origin: center;  
+  transform: scaleY(0.5);
+  transform-origin: center;
   transition: background-color 0.3s ease;
   border-top: 5px solid transparent;
 }
@@ -937,10 +948,82 @@ section,
   }
 }
 
-/* Gallery Section */
+/* -----------------------------------------
+   RESPONSIVE HERO TEXT (Fixes H2 on mobile)
+------------------------------------------*/
+
+/* Large screens (default stays same) */
+.hero h2 {
+  font-size: 40px;
+  line-height: 1.2;
+}
+
+/* Medium screens */
+@media (max-width: 992px) {
+  .hero h2 {
+    font-size: 32px;
+    line-height: 1.2;
+  }
+
+  .hero p {
+    font-size: 15px;
+  }
+}
+
+/* Small tablets & large phones */
+@media (max-width: 768px) {
+  .hero h2 {
+    font-size: 28px;
+    padding: 0 10px;
+    line-height: 1.25;
+  }
+
+  .hero p {
+    font-size: 14px;
+    padding: 0 15px;
+  }
+
+  .hero .carousel {
+    min-height: calc(100vh - 70px);
+  }
+}
+
+/* Phones */
+@media (max-width: 576px) {
+  .hero h2 {
+    font-size: 24px;
+    letter-spacing: 1px;
+  }
+
+  .hero p {
+    font-size: 13px;
+  }
+
+  .hero .btn-get-started {
+    padding: 6px 22px;
+    font-size: 14px;
+  }
+}
+
+/* Small phones (iPhone SE, old Androids) */
+@media (max-width: 420px) {
+  .hero h2 {
+    font-size: 20px;
+    letter-spacing: 0.5px;
+  }
+
+  .hero p {
+    font-size: 12px;
+    line-height: 1.4;
+  }
+}
+
+/* --------------------------------------------
+   GALLERY SECTION
+--------------------------------------------- */
 #gallery {
   padding: 60px 0;
-  background-color: #f4f4f4; 
+  background-color: #f4f4f4;
 }
 
 #gallery .section-title {
@@ -950,7 +1033,7 @@ section,
 
 #gallery .section-title h2 {
   font-size: 36px;
-  color: #d32f2f; 
+  color: #d32f2f;
   margin-bottom: 10px;
   font-weight: 700;
 }
@@ -960,109 +1043,142 @@ section,
   color: #666;
 }
 
-
+/* GRID */
 #gallery .row.gy-4 {
   display: flex;
   flex-wrap: wrap;
   gap: 20px;
-  justify-content: space-between;
 }
 
 #gallery .row.gy-4 > div {
-  flex: 0 0 calc(33.333% - 20px); 
+  flex: 0 0 calc(33.333% - 20px);
   overflow: hidden;
 }
 
-
-#gallery .row.gy-4 > div img {
+/* --------------------------------------------
+   SHARED MEDIA STYLE (Images + Videos)
+--------------------------------------------- */
+.gallery-media {
   width: 100%;
   height: 250px;
   object-fit: cover;
   border-radius: 5px;
+  display: block;
   transition: transform 0.3s ease-in-out;
 }
 
-#gallery .row.gy-4 > div img:hover {
+/* Hover effect on both video and image */
+.gallery-media:hover {
   transform: scale(1.05);
 }
 
+/* Remove default video background */
+#gallery video.gallery-media {
+  background: #000;
+}
+
+/* Remove weird pseudo-element */
 #gallery .section-title h2::after {
   content: none !important;
 }
 
+
+/* --------------------------------------------
+   RESPONSIVE FIXES
+--------------------------------------------- */
 @media (max-width: 426px) {
-  .hero h2 {
-    font-size: 20px;
-  }
-
-  .hero p {
-    font-size: 15px; 
-  }
-
-  .hero .btn-get-started {
-    padding: 6px 12px; 
-    font-size: 16px; 
-  }
-
   #gallery .row.gy-4 > div {
     flex: 0 0 calc(50% - 20px);
   }
-  
-  #gallery .row.gy-4 > div img {
+
+  .gallery-media {
     height: 200px;
-    object-fit: cover;
-  }
-  
-  .hero .carousel-indicators li {
-    width: 50px;
-    background: #c61818;
-    opacity: 0.75;
-    border-top: 0;
-  }
-    
-  #gallery .section-title {
-    text-align: center;
-    margin-bottom: 20px;
-  }
-}
-  @media (max-width: 376px) {
-    .hero h2 {
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-  
-    #gallery .section-title h2 {
-      font-size: 25px;
-      white-space: normal;
-      line-height: 1.2;
-    }
-  
-    #gallery .section-title p {
-      font-size: 18px;
-    }
-  
-    #gallery .section-title {
-      text-align: center;
-      margin-bottom: 10px;
-    }
-  }
-  
-  @media (max-width: 320px) {
-    #gallery .row.gy-4 > div {
-      flex: 0 0 100%;
-      display: flex;
-      justify-content: center;
-      padding: 10px;
-    }
-  
-    #gallery .row.gy-4 > div img {
-      width: 80%;
-      height: auto;
-      object-fit: cover;
-    }
   }
 
+  #gallery .section-title {
+    margin-bottom: 20px;
+  }
+
+  #gallery .section-title h2 {
+    font-size: 22px;
+    padding: 0 10px;
+  }
+
+  #gallery .section-title p {
+    font-size: 16px;
+    padding: 0 10px;
+  }
+}
+
+@media (max-width: 376px) {
+  #gallery .section-title h2 {
+    font-size: 25px;
+  }
+
+  #gallery .section-title p {
+    font-size: 18px;
+  }
+
+  #gallery .section-title {
+    margin-bottom: 10px;
+  }
+}
+
+@media (max-width: 320px) {
+  #gallery .row.gy-4 > div {
+    flex: 0 0 100%;
+    display: flex;
+    justify-content: center;
+    padding: 10px;
+  }
+
+  .gallery-media {
+    width: 80%;
+    height: auto;
+  }
+}
+/* --------------------------------------------
+   HIDE VIDEO INDICATOR ON DESKTOP
+--------------------------------------------- */
+@media (min-width: 769px) {
+  .carousel-indicators li[data-bs-slide-to="0"] {
+    display: none !important;
+  }
+}
+
+/* --------------------------------------------
+   HIDE VIDEO SLIDE COMPLETELY ON DESKTOP
+--------------------------------------------- */
+@media (min-width: 769px) {
+  .hero .hero-video-slide {
+    display: none !important;
+  }
+}
+
+/* Video styling */
+.hero video.hero-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* --------------------------------------------
+   HERO VIDEO — MOBILE ONLY
+--------------------------------------------- */
+
+/* Hide video SLIDE by default (desktop & laptops) */
+.hero .hero-video-slide {
+  display: none !important;
+}
+
+/* Show video slide ONLY on screens <= 768px */
+@media (max-width: 768px) {
+  .hero .hero-video-slide {
+    display: block !important;
+  }
+}
 
 
 /*--------------------------------------------------------------
@@ -1184,7 +1300,7 @@ section,
 }
 
 .about-video video {
-  width: 100%;
+  width: 60%;
   height: auto;
   border-radius: 8px;
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
@@ -1759,14 +1875,14 @@ section,
   padding: 1px 0 3px 0;
 }
 
-
-
 /*--------------------------------------------
 #Sign_in section
 ---------------------------------------------*/
-#sign_in{
+#sign_in {
   padding: 5%;
 }
+
+/* SIGN-IN FORM CONTAINER */
 .sign-in-form .form-box {
   padding: 20px;
   background: #fff;
@@ -1778,27 +1894,100 @@ section,
   font-weight: bold;
 }
 
-.sign-in-form input[type="username"],
+/* Needed for eye icon */
+.sign-in-form .form-group {
+  position: relative;
+}
+
+/* SINGLE CLEAN INPUT RULE (same as register) */
+.sign-in-form input[type="email"],
 .sign-in-form input[type="password"] {
   margin-bottom: 15px;
   border-radius: 4px;
   border: 1px solid #ccc;
+  padding: 0.375rem 0.75rem;
+  padding-right: 40px;     /* space for icon */
+  height: 38px;            /* match register exactly */
+  box-sizing: border-box;  /* ensure consistent height */
 }
 
+/* PERFECT ICON ALIGNMENT */
+#toggleLoginPassword {
+  position: absolute;
+  right: 12px;
+  top: 73%;
+  transform: translateY(-50%);
+  font-size: 1.2rem;
+  color: #666;
+  cursor: pointer;
+}
+
+
+/* LOGIN BUTTON */
 .sign-in-form button {
   width: 100%;
   padding: 10px;
   border-radius: 4px;
 }
 
+/* LINKS */
 .sign-in-form a {
   color: #007bff;
   text-decoration: none;
 }
-
 .sign-in-form a:hover {
   text-decoration: underline;
 }
+
+/* SIGN-IN LABELS */
+.sign-in-form .form-group label {
+  display: block;
+  margin-bottom: 6px;   /* ← MATCHES REGISTER! */
+}
+
+/*--------------------------------------------
+# Forgot & Reset Password Forms
+---------------------------------------------*/
+.auth-form {
+  padding: 8% 5%;          /* more top/bottom spacing */
+}
+
+.auth-form .form-box {
+  padding: 25px;
+  background: #fff;
+  box-shadow: 0 2px 15px rgba(0, 0, 0, 0.1);
+  border-radius: 8px;
+}
+
+.auth-form label {
+  font-weight: bold;
+  display: block;
+  margin-bottom: 6px;
+}
+
+.auth-form .form-group {
+  position: relative;
+}
+
+.auth-form input[type="email"],
+.auth-form input[type="password"] {
+  margin-bottom: 20px;      /* more breathing room */
+  border-radius: 4px;
+  border: 1px solid #ccc;
+  padding: 0.375rem 0.75rem;
+  padding-right: 40px;
+  height: 40px;             /* slightly taller */
+  box-sizing: border-box;
+}
+
+/* Buttons */
+.auth-form button {
+  width: 100%;
+  padding: 12px;
+  border-radius: 4px;
+  font-size: 1rem;
+}
+
 /*--------------------------------------------
 #Register section
 ---------------------------------------------*/
@@ -1837,6 +2026,36 @@ section,
 
 .register-form a:hover {
   text-decoration: underline;
+}
+
+#register-form .intl-tel-input {
+  width: 100%;
+  display: block !important;
+}
+
+#register-form .form-group label {
+  display: block;
+  margin-bottom: 6px;
+}
+/* Make phone input in register look clean and aligned */
+#register-form .intl-tel-input input[type="tel"] {
+  width: 100%;
+  padding: 10px 12px 10px 52px; /* space for flag */
+  border-radius: 4px;
+  border: 1px solid #ccc;
+  background-color: #fff;
+  font-size: 15px;
+}
+
+#register-form .iti__selected-flag {
+  height: 100% !important;
+  display: flex;
+  align-items: center;
+}
+
+/* Optional: keep the dropdown aligned nicely */
+#register-form .intl-tel-input {
+  line-height: 1.2;
 }
 
 /*--------------------------------------------------------------
@@ -1956,8 +2175,10 @@ section,
 }
 
 /* Standard input/select/textarea styling */
+/* Standard input/select/textarea styling (do NOT touch tel) */
 .booking-section select,
 .booking-section input[type="number"],
+.booking-section input[type="text"],
 .booking-section textarea {
   width: 100%;
   padding: 12px;
@@ -1967,6 +2188,7 @@ section,
   box-shadow: inset 0 1px 3px rgba(0,0,0,0.1);
   font-size: 16px;
 }
+
 
 /* Date input styling */
 .booking-section input[type="date"] {
@@ -2145,6 +2367,11 @@ section,
   margin-bottom: 20px;
 }
 
+/* Fix phone input flag alignment */
+.iti__selected-flag {
+  height:auto !important;
+}
+
 @media (max-width: 768px) {
   .booking-section {
     padding: 5%;
@@ -2152,9 +2379,265 @@ section,
   }
 }
 
+#userBookingsContainer {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  z-index: 10;
+  position: relative;
+}
+
+.booking-card {
+  background: white;
+  border: 2px solid #da3722;
+  border-radius: 10px;
+  padding: 20px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  z-index: 2;
+  font-family: 'Arial', sans-serif;
+  transition: transform 0.2s ease-in-out;
+}
+
+.booking-card:hover {
+  transform: scale(1.02);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+}
+
+.booking-card h5 {
+  font-size: 20px;
+  color: #b31e00;
+  margin-bottom: 10px;
+}
+
+.booking-card p {
+  margin: 4px 0;
+  font-size: 15px;
+}
+
+.booking-card p strong {
+  color: #222;
+}
+
+
+@media (max-width: 768px) {
+  #userBookingsHeading {
+    background-color: white;
+    padding: 12px 16px;
+    border-radius: 8px;
+    position: relative;
+    z-index: 5;
+    text-align: center;
+    display: block;
+    width: fit-content;
+    margin: 0 auto 20px auto;
+  }
+
+}
+
+  .container.mt-5 {
+    max-width: 70%;
+    margin: 0 auto;
+  }
+
+#userBookingsHeading {
+  text-align: center;
+  display: block;
+  width: fit-content;
+  margin: 0 auto 20px auto;
+}
+
+#loginReminder {
+  min-height: 500px; 
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+@media (max-width: 1024px) {
+  #loginReminder {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    background-color: #fff;
+    padding: 4px 8px; 
+    border-radius: 6px;
+    margin: 2rem auto;
+    max-width: fit-content;
+    box-shadow: 0 0 4px rgba(0, 0, 0, 0.05);
+    text-align: center;
+    position: relative;
+    z-index: 10;
+  }
+
+  #loginReminder h2 {
+    font-size: 14px;
+    margin: 0;
+    line-height: 1.2;
+    font-weight: 500;
+    color: #333;
+    white-space: nowrap;
+  }
+
+  #loginReminder p {
+    font-size: 12px;
+    margin: 2px 0 0 0;
+    line-height: 1.2;
+    color: #333;
+    white-space: nowrap;
+  }
+
+  #loginReminder a {
+    color: #d32f2f;
+    font-weight: bold;
+    text-decoration: none;
+  }
+
+  #loginReminder a:hover {
+    text-decoration: underline;
+  }
+}
+
+/* ----------------------------------------
+   Improved look for Ime, Prezime, Phone
+-----------------------------------------*/
+
+#firstName,
+#lastName {
+  background: #fafafa !important;
+  border: 1px solid #d8d8d8 !important;
+  padding: 12px !important;
+  border-radius: 8px !important;
+  width: 100% !important;
+  font-size: 16px !important;
+  transition: 0.2s ease-in-out;
+  box-shadow: inset 0 1px 3px rgba(0,0,0,0.05);
+}
+
+#firstName:focus,
+#lastName:focus {
+  border-color: #da3722 !important;
+  box-shadow: 0 0 0 3px rgba(218,55,34,0.15) !important;
+  background: #fff !important;
+}
+
+/* Better spacing for these 3 form groups */
+#firstName,
+#lastName {
+  margin-top: 4px;
+}
+
+#firstName::placeholder,
+#lastName::placeholder{
+  color: #999;
+}
+
+#address {
+  background: #fafafa;
+  border: 1px solid #d8d8d8;
+  padding: 12px;
+  border-radius: 8px;
+  width: 100%;
+  font-size: 16px;
+  transition: 0.2s ease-in-out;
+  box-shadow: inset 0 1px 3px rgba(0,0,0,0.05);
+}
+
+#address:focus {
+  border-color: #da3722;
+  box-shadow: 0 0 0 3px rgba(218,55,34,0.15);
+  background: #fff;
+  outline: none;
+}
+
+#address::placeholder {
+  color: #999;
+}
+
+/* small hint text under the input */
+.field-hint {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+  color: #666;
+}
+
+/* ===============================
+   Admin participant fields box
+   =============================== */
+#adminParticipantFields {
+  border: 2px solid #da3722;
+  border-radius: 10px;
+  padding: 18px 20px;
+  margin-top: 20px;
+  margin-bottom: 24px;
+  background: #fff7f6;
+}
+
+#adminParticipantFields h4 {
+  margin-top: 0;
+  margin-bottom: 16px;
+  font-size: 18px;
+  font-weight: 600;
+  color: #b31e00;
+}
+
+/* Make labels align nicely */
+#adminParticipantFields .form-group label {
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+/* Admin participant inputs styled same as main name fields */
+#participantFirstName,
+#participantLastName {
+  background: #fafafa;
+  border: 1px solid #d8d8d8;
+  padding: 12px;
+  border-radius: 8px;
+  width: 100%;
+  font-size: 16px;
+  transition: 0.2s ease-in-out;
+  box-shadow: inset 0 1px 3px rgba(0,0,0,0.05);
+}
+
+#participantFirstName:focus,
+#participantLastName:focus {
+  border-color: #da3722;
+  box-shadow: 0 0 0 3px rgba(218,55,34,0.15);
+  background: #fff;
+  outline: none;
+}
+
+#participantFirstName::placeholder,
+#participantLastName::placeholder {
+  color: #999;
+}
+
+/* Make intl-tel-input fill the form width */
+#adminParticipantFields .iti,
+.booking-section .iti {
+  width: 100%;
+}
+
+#adminParticipantFields .iti input,
+.booking-section .iti input {
+  width: 100%;
+}
+
 /*--------------------------------------------------------------
 # Admin panel
 --------------------------------------------------------------*/
+/* Make ski school bookings scrollable like instructor bookings */
+#ski-school-bookings {
+  overflow-x: auto;
+  width: 100%;
+}
+
+/* Also any table inside ski-school-bookings */
+#ski-school-bookings table {
+  min-width: 600px; /* prevents squeezing on small screens */
+}
 
 .admin-panel {
   font-family: 'Arial', sans-serif;

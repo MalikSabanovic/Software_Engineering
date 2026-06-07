@@ -1,88 +1,177 @@
 let UserService = {
+
   init: function () {
     console.log("[UserService] Init called");
 
-    // Validation for Login
-    $("#login-form").validate({
-      rules: {
-        username: { required: true, email: true },
-        password: { required: true, minlength: 3, maxlength: 16 }
-      },
-      messages: {
-        username: {
-          required: 'Please enter your email',
-          email: 'Please enter a valid email address'
-        },
-        password: {
-          required: 'Please enter your password',
-          minlength: 'Password must be at least 3 characters long',
-          maxlength: 'Password cannot be longer than 16 characters'
-        }
-      }
-    });
-
     this.updateAuthButton();
 
-    // LOGIN FORM SUBMIT
-    $("#login-form").on("submit", function (e) {
-      e.preventDefault();
-      console.log("[UserService] Login form submitted");
-      const entity = Object.fromEntries(new FormData(this).entries());
-      console.log("Login entity:", entity);
-      UserService.login(entity);
-    });
+        // HANDLE EMAIL VERIFICATION LINK
+    const hash = window.location.hash;
 
-    // Auth Button (Sign out)
-    $(".btn-getstarted").on("click", function (e) {
-      if (localStorage.getItem("user_token")) {
-        console.log("[UserService] Logout triggered");
-        e.preventDefault();
-        UserService.logout();
+    if (hash.startsWith("#verify_email")) {
+      const token = hash.split("token=")[1];
+
+      if (token) {
+        RestClient.post(
+          "auth/verify-email",
+          { token },
+          function () {
+            toastr.success("Email uspješno verifikovan! Sada se možete prijaviti.");
+            window.location.hash = "#sign_in";
+          },
+          function () {
+            toastr.error("Verifikacijski link nije važeći ili je istekao.");
+            window.location.hash = "#home";
+          }
+        );
       }
-    });
+    }
+
+
+    /* --------------------------------------------
+       LOGIN FORM SUBMIT (SPA SAFE, DELEGATED)
+    ---------------------------------------------*/
+    $(document)
+      .off("submit.loginForm")
+      .on("submit.loginForm", "#login-form", function (e) {
+        e.preventDefault();
+        console.log("[UserService] Login form submitted");
+
+        if (!$("#login-form").valid()) return;
+
+        const entity = Object.fromEntries(new FormData(this).entries());
+        UserService.login(entity);
+      });
+
+
+    /* --------------------------------------------
+       LOGOUT BUTTON
+    ---------------------------------------------*/
+    $(document)
+      .off("click.logoutBtn")
+      .on("click.logoutBtn", ".btn-getstarted", function (e) {
+        if (localStorage.getItem("user_token")) {
+          e.preventDefault();
+          UserService.logout();
+        }
+      });
+
+
+    /* --------------------------------------------
+       REGISTER FORM SUBMIT (SPA SAFE, DELEGATED)
+    ---------------------------------------------*/
+    $(document)
+      .off("submit.registerForm")
+      .on("submit.registerForm", "#register-form", function (e) {
+        e.preventDefault();
+
+        console.log("[UserService] Register form submitted");
+
+        if (!$("#register-form").valid()) {
+          console.warn("Register form not valid.");
+          return;
+        }
+
+        const phoneEl = document.getElementById("phone");
+        const iti = window.intlTelInputGlobals.getInstance(phoneEl);
+
+        const user = {
+          name: $("#name").val().trim(),
+          surname: $("#surname").val().trim(),
+          username: $("#email").val().trim(),  
+          phone: iti ? iti.getNumber() : $("#phone").val().trim(),
+          password: $("#register-password").val().trim(),
+        };
+
+        UserService.register(user);
+      });
+
   },
 
+
+  /* --------------------------------------------
+     LOGIN API CALL
+  ---------------------------------------------*/
   login: function (entity) {
     console.log("[UserService] Sending login request...");
-    RestClient.post("auth/login", entity, function (result) {
-      console.log("[UserService] Login successful:", result);
 
-      localStorage.setItem("user_token", result.data.token);
-      localStorage.setItem("userRole", result.data.role);
-      localStorage.setItem("user_id", result.data.id);
+    RestClient.post(
+      "auth/login",
+      entity,
+      function (result) {
 
-      toastr.success("Welcome " + result.data.first_name + "!");
-      $("#login-form")[0].reset();
-      UserService.updateAuthButton();
+        console.log("[UserService] Login successful:", result);
 
-      switch (result.data.role) {
-        case Constants.ADMIN_ROLE:
-          window.location.hash = "#admin_panel";
-          break;
-        case Constants.INSTRUCTOR_ROLE:
-          window.location.hash = "#instructor_panel";
-          break;
-        default:
-          window.location.hash = "#home";
+        localStorage.setItem("user_token", result.data.token);
+        localStorage.setItem("userRole", result.data.role);
+        localStorage.setItem("user_id", result.data.id);
+
+        $(document).trigger("loginSuccess");
+
+        toastr.success("Dobrodošli " + result.data.name + "!");
+        $("#login-form")[0]?.reset();
+
+        UserService.updateAuthButton();
+
+        switch (result.data.role) {
+          case Constants.ADMIN_ROLE:
+            window.location.hash = "#admin_panel";
+            break;
+
+          case Constants.INSTRUCTOR_ROLE:
+            window.location.hash = "#instructor_panel";
+            break;
+
+          default:
+            window.location.hash = "#home";
+        }
+      },
+
+      function (err) {
+        console.error("[UserService] Login error:", err);
+
+        const msg = err.responseJSON?.error || "Greška prilikom prijave.";
+        toastr.error(msg);
+
+        if (msg.includes("verifikujte email")) {
+          toastr.info("Provjerite inbox i kliknite na verifikacijski link.");
+        }
       }
-    }, function (err) {
-      console.error("[UserService] Login error:", err);
-      toastr.error(err.responseJSON?.error || "Login failed.");
-    });
+
+    );
   },
 
+
+  /* --------------------------------------------
+     REGISTER API CALL
+  ---------------------------------------------*/
   register: function (entity) {
     console.log("[UserService] Sending registration request...");
-    RestClient.post("auth/register", entity, function () {
-      console.log("[UserService] Registration successful!");
-      toastr.success("Registration successful! You can now log in.");
-      document.getElementById("login-tab")?.click();
-    }, function (err) {
-      console.error("[UserService] Registration failed:", err);
-      toastr.error(err.responseJSON?.error || "Registration failed.");
-    });
+
+    RestClient.post(
+      "auth/register",
+      entity,
+      function () {
+        console.log("[UserService] Registration successful!");
+        toastr.success("Registracija uspješna! Provjerite email i potvrdite registraciju.");
+
+        const form = document.getElementById("register-form");
+        if (form) form.reset();
+
+        window.location.hash = "#home";
+      },
+      function (err) {
+        console.error("[UserService] Registration error:", err);
+        toastr.error(err.responseJSON?.error || "Registracija neuspješna.");
+      }
+    );
   },
 
+
+
+  /* --------------------------------------------
+     LOGOUT
+  ---------------------------------------------*/
   logout: function () {
     console.log("[UserService] Logging out...");
     localStorage.clear();
@@ -90,29 +179,32 @@ let UserService = {
     window.location.href = "index.html#home";
   },
 
+
+  /* --------------------------------------------
+     UPDATE NAV BUTTONS
+  ---------------------------------------------*/
   updateAuthButton: function () {
-  const token = localStorage.getItem("user_token");
-  const role = localStorage.getItem("userRole");
-  const authLink = $(".btn-getstarted");
-  const navLinks = $("#nav-links");
+    const token = localStorage.getItem("user_token");
+    const role = localStorage.getItem("userRole");
+    const authLink = $(".btn-getstarted");
+    const navLinks = $("#nav-links");
 
-  // Remove old role-based links
-  navLinks.find(".role-nav").remove();
+    navLinks.find(".role-nav").remove();
+    $("#nav-team, #nav-booking, #footer-team, #footer-booking").show();
 
-  if (token) {
-    authLink.text("Logout");
-    authLink.attr("href", "#");
+    if (token) {
+      authLink.text("Odjava").attr("href", "#");
 
-    // Inject role-specific nav link
-    if (role === Constants.ADMIN_ROLE) {
-      navLinks.append(`<li class="role-nav"><a href="#admin_panel">Admin Panel</a></li>`);
-    } else if (role === Constants.INSTRUCTOR_ROLE) {
-      navLinks.append(`<li class="role-nav"><a href="#instructor_panel">Instructor Panel</a></li>`);
+      if (role === Constants.ADMIN_ROLE) {
+        navLinks.append(`<li class="role-nav"><a href="#admin_panel">Admin Panel</a></li>`);
+      } else if (role === Constants.INSTRUCTOR_ROLE) {
+        navLinks.append(`<li class="role-nav"><a href="#instructor_panel">Instruktor Panel</a></li>`);
+
+        $("#nav-team, #nav-booking, #nav-contact").hide();
+        $("#footer-team, #footer-booking, #footer-contact").hide();
+      }
+    } else {
+      authLink.text("Prijava").attr("href", "#sign_in");
     }
-  } else {
-    authLink.text("Sign in");
-    authLink.attr("href", "#sign_in");
   }
-}
-
 };
