@@ -1,17 +1,17 @@
 <section class="admin-panel">
     <header>
-        <h1>Unisport Admin Dashboard</h1>
+        <h1>Unisport Administratorska tabla</h1>
     </header>
     <main>
         <section class="section">
-            <h2>Manage Services</h2>
+            <h2>Upravljanje uslugama</h2>
             <table id="services-table">
                 <thead>
                     <tr>
-                        <th>Service</th>
-                        <th>Description</th>
-                        <th>Price</th>
-                        <th>Actions</th>
+                        <th>Usluga</th>
+                        <th>Opis</th>
+                        <th>Cijena</th>
+                        <th>Akcije</th>
                     </tr>
                 </thead>
                 <tbody id="services-body">
@@ -19,49 +19,70 @@
             </table>
             <!-- Create New Service Button -->
             <button class="btn btn-success my-2" data-bs-toggle="modal" data-bs-target="#createServiceModal">
-                + Create New Service
+                + Kreiraj novu uslugu
             </button>
         </section>
 
 
         <section class="section">
-            <h2>Team Members</h2>
+            <h2>Članovi Tima</h2>
             <table id="team-table">
                 <thead>
                     <tr>
-                        <th>Name</th>
-                        <th>License</th>
-                        <th>Actions</th>
+                        <th>Ime</th>
+                        <th>Licenca</th>
+                        <th>Akcije</th>
                     </tr>
                 </thead>
                 <tbody id="team-body"></tbody>
 
             </table>
-            <button class="btn btn-primary" onclick="AdminPanelService.openAddInstructorModal()">+ Add New
-                Member</button>
+            <button class="btn btn-primary" onclick="AdminPanelService.openAddInstructorModal()">+ Dodaj novog
+                clana</button>
         </section>
 
 
         <section class="section">
-            <h2>Instructor Bookings</h2>
+            <h2>Rezervacije Instruktora</h2>
             <div id="booking-tables"></div>
         </section>
 
+        <!-- 🆕 Ski School Bookings -->
+        <section class="section">
+            <h2>Rezervacije Ski Skole</h2>
+            <div id="ski-school-bookings"></div>
+        </section>
+
 
 
         <section class="section">
-            <h2>Ski School Availability</h2>
+            <h2>Dostupnost Ski Skole</h2>
             <table id="availability-table">
                 <thead>
                     <tr>
-                        <th>Week</th>
-                        <th>Available Spots</th>
+                        <th>Sedmica</th>
+                        <th>Slobodna mjesta</th>
                     </tr>
                 </thead>
                 <tbody>
                 </tbody>
             </table>
         </section>
+
+        <div class="card p-3">
+            <h5>Otkaži sve rezervacije u rasponu datuma i blokiraj odabrane dane (kada ne radi skijaliste)</h5>
+
+            <label>Pocetni Datum:</label>
+            <input type="date" id="cancel-start" class="form-control mb-2">
+
+            <label>Krajnji Datum:</label>
+            <input type="date" id="cancel-end" class="form-control mb-2">
+
+            <button class="btn btn-danger" onclick="AdminPanelService.cancelRange()">
+                Otkaži Rezervacije
+            </button>
+        </div>
+
 
     </main>
 </section>
@@ -71,30 +92,30 @@
     <div class="modal-dialog">
         <form id="edit-service-form" class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title" id="editServiceLabel">Edit Service</h5>
+                <h5 class="modal-title" id="editServiceLabel">Uredi Uslugu</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
                 <input type="hidden" id="edit-service-id">
 
                 <div class="mb-3">
-                    <label for="edit-service-name" class="form-label">Service Name</label>
+                    <label for="edit-service-name" class="form-label">Ime Usluge</label>
                     <input type="text" class="form-control" id="edit-service-name" required>
                 </div>
 
                 <div class="mb-3">
-                    <label for="edit-service-description" class="form-label">Description</label>
+                    <label for="edit-service-description" class="form-label">Opis</label>
                     <textarea class="form-control" id="edit-service-description" rows="3" required></textarea>
                 </div>
 
                 <div class="mb-3">
-                    <label for="edit-service-price" class="form-label">Price</label>
-                    <input type="number" class="form-control" id="edit-service-price" step="0.01" required>
+                    <label for="edit-service-price" class="form-label">Cijena</label>
+                    <input type="number" class="form-control" id="edit-service-price" step="0.01">
                 </div>
             </div>
             <div class="modal-footer">
-                <button type="submit" class="btn btn-primary">Update</button>
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="submit" class="btn btn-primary">Uredi</button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Otkaži</button>
             </div>
         </form>
     </div>
@@ -105,26 +126,26 @@
     <div class="modal-dialog">
         <form id="create-service-form" class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title" id="createServiceLabel">Create New Service</h5>
+                <h5 class="modal-title" id="createServiceLabel">Kreiraj novu Uslugu</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
                 <div class="mb-3">
-                    <label for="create-service-name" class="form-label">Service Name</label>
+                    <label for="create-service-name" class="form-label">Ime Usluge</label>
                     <input type="text" class="form-control" id="create-service-name" required>
                 </div>
                 <div class="mb-3">
-                    <label for="create-service-description" class="form-label">Description</label>
+                    <label for="create-service-description" class="form-label">Opis</label>
                     <textarea class="form-control" id="create-service-description" rows="3" required></textarea>
                 </div>
                 <div class="mb-3">
-                    <label for="create-service-price" class="form-label">Price</label>
-                    <input type="number" class="form-control" id="create-service-price" step="0.01" required>
+                    <label for="create-service-price" class="form-label">Cijena</label>
+                    <input type="number" class="form-control" id="create-service-price" step="0.01">
                 </div>
             </div>
             <div class="modal-footer">
-                <button type="submit" class="btn btn-primary">Create</button>
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="submit" class="btn btn-primary">Kreiraj</button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Otkaži</button>
             </div>
         </form>
     </div>
@@ -133,26 +154,27 @@
 <div class="modal fade" id="addInstructorModal" tabindex="-1" aria-labelledby="addInstructorModalLabel"
     aria-hidden="true">
     <div class="modal-dialog">
-        <form id="add-instructor-form" class="modal-content">
+        <form id="add-instructor-form" class="modal-content" enctype="multipart/form-data" onsubmit="return false;">
             <div class="modal-header">
                 <h5 class="modal-title" id="addInstructorModalLabel">Add Instructor</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
                 <div class="mb-3">
-                    <label class="form-label">First Name</label>
+                    <label class="form-label">Ime</label>
                     <input type="text" class="form-control" id="add-instructor-name" required>
                 </div>
 
                 <div class="mb-3">
-                    <label class="form-label">Surname</label>
+                    <label class="form-label">Prezime</label>
                     <input type="text" class="form-control" id="add-instructor-surname" required>
                 </div>
 
                 <div class="mb-3">
-                    <label class="form-label">Licence</label>
+                    <label class="form-label">Licenca</label>
                     <select class="form-select" id="add-instructor-licence" required>
-                        <option value="" disabled selected>Select a licence</option>
+                        <option value="" disabled selected>Odaberi Licencu</option>
+                        <option value="Asistent učitelja">Asistent učitelja</option>
                         <option value="U1">U1</option>
                         <option value="U2">U2</option>
                         <option value="U3">U3</option>
@@ -166,14 +188,20 @@
                 </div>
 
                 <div class="mb-3">
-                    <label class="form-label">Password</label>
-                    <input type="password" class="form-control" id="add-instructor-password" required>
+                    <label class="form-label">Šifra</label>
+                    <input type="text" class="form-control" id="add-instructor-password" required>
                 </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Slika Instruktora</label>
+                    <input type="file" class="form-control" id="add-instructor-image" accept="image/*">
+                </div>
+
             </div>
 
             <div class="modal-footer">
-                <button type="submit" class="btn btn-primary">Add</button>
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="submit" class="btn btn-primary">Dodaj</button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Otkaži</button>
             </div>
         </form>
     </div>
@@ -186,15 +214,16 @@
     <div class="modal-dialog">
         <form id="edit-instructor-form" class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title" id="editInstructorModalLabel">Edit Instructor</h5>
+                <h5 class="modal-title" id="editInstructorModalLabel">Uredi Instruktora</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
                 <input type="hidden" id="edit-instructor-id">
                 <div class="mb-3">
-                    <label class="form-label">Licence</label>
+                    <label class="form-label">Licenca</label>
                     <select class="form-select" id="edit-instructor-licence" required>
-                        <option value="" disabled selected>Select a licence</option>
+                        <option value="" disabled selected>Odaberi Licencu</option>
+                        <option value="Asistent učitelju">Asistent učitelja</option>
                         <option value="U1">U1</option>
                         <option value="U2">U2</option>
                         <option value="U3">U3</option>
@@ -203,8 +232,8 @@
 
             </div>
             <div class="modal-footer">
-                <button type="submit" class="btn btn-primary">Save Changes</button>
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="submit" class="btn btn-primary">Spasi izmjene</button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Otkaži</button>
             </div>
         </form>
     </div>
